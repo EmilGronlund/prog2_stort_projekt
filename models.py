@@ -1,5 +1,6 @@
 import json
 import os
+from datetime import date
 
 class Habit:
     def __init__(self, name, description, check_ins=0):
@@ -32,6 +33,27 @@ class Habit:
             "check_ins": self._check_ins
         }
 
+class DailyHabit(Habit):
+    def __init__(self, name, description, check_ins=0, last_check_in=None):
+        super().__init__(name, description, check_ins)
+        self._last_check_in = last_check_in
+
+    def check_in(self):
+        super().check_in()
+        self._last_check_in = date.today().isoformat()
+
+    def get_status(self):
+        if self._last_check_in == date.today().isoformat():
+            return "Genomförd idag"
+        else:
+            return "Inte genomförd idag"
+
+    def to_dict(self):
+        data = super().to_dict()
+        data["type"] = "daily"
+        data["last_check_in"] = self._last_check_in
+        return data
+
 class HabitManager:
     def __init__(self, filename="habits.json"):
         self._filename = filename
@@ -44,6 +66,7 @@ class HabitManager:
 
     def remove_habit(self, habit):
         self._habits.remove(habit)
+        self.save()
 
     def get_habits(self):
         return self._habits
