@@ -83,4 +83,23 @@ class HabitManager:
 
         with open(self._filename, "r", encoding="utf-8") as file:
             data = json.load(file)
-            self._habits = [Habit(item["name"], item["description"], item["check_ins"]) for item in data]
+
+        self._habits = []
+
+        for item in data:
+            if item.get("type") == "daily":
+                habit = DailyHabit(
+                    item["name"],
+                    item["description"],
+                    item["check_ins"],
+                    item["last_check_in"]
+                )
+
+            else:
+                habit = Habit(
+                    item["name"],
+                    item["description"],
+                    item["check_ins"]
+                )
+
+            self._habits.append(habit)
